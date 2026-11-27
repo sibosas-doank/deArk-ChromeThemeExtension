@@ -1,0 +1,1 @@
+function e(){var n;typeof chrome<"u"&&((n=chrome.sidePanel)!=null&&n.setPanelBehavior)&&chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:!0}).catch(o=>{console.error("Failed to configure sidePanel behavior:",o)})}chrome.runtime.onInstalled.addListener(()=>{e()});chrome.runtime.onStartup.addListener(()=>{e()});e();

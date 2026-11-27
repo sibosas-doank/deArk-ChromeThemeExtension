@@ -1,0 +1,50 @@
+:root {
+  /* Outer Shell & Frosted Glass Sidebar (Ref: Sky-to-Slate Vibrancy) */
+  --glass-bg-gradient: linear-gradient(
+    180deg,
+    rgba(24, 68, 122, 0.78) 0%,
+    rgba(56, 86, 122, 0.72) 48%,
+    rgba(92, 108, 130, 0.70) 100%
+  );
+  --glass-backdrop: blur(24px) saturate(140%);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-pill-active: rgba(255, 255, 255, 0.18);
+  --glass-pill-hover: rgba(255, 255, 255, 0.10);
+
+  /* Main Spatial Canvas (Ref: Deep Obsidian Dot-Grid) */
+  --canvas-bg: #131417;
+  --canvas-dot-color: rgba(255, 255, 255, 0.06);
+  --canvas-dot-spacing: 24px;
+  --canvas-radius: 16px;
+
+  /* Elevated Surfaces & Cards */
+  --surface-card: #1B1D22;
+  --surface-card-hover: #22252C;
+  --surface-island: rgba(34, 36, 42, 0.85);
+  --surface-dock: rgba(132, 144, 160, 0.36);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(96, 165, 250, 0.55);
+
+  /* Typography */
+  --text-primary: #F4F5F7;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+
+  /* Status Semantics (Core Feature) */
+  --status-progress-bg: rgba(59, 130, 246, 0.16);
+  --status-progress-text: #60A5FA;
+  --status-progress-border: rgba(59, 130, 246, 0.35);
+
+  --status-done-bg: rgba(34, 197, 94, 0.14);
+  --status-done-text: #4ADE80;
+  --status-done-border: rgba(34, 197, 94, 0.32);
+
+  /* Danger / Delete */
+  --danger-text: #F87171;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+
+  /* Motion */
+  --ease-spatial: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-smooth: 240ms;
+}

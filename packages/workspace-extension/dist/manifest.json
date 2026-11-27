@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "deArk Workspace — Task & Jobdesc Manager",
+  "version": "1.0.0",
+  "description": "deArk frosted glass workspace & obsidian dot-grid canvas with To-Do tracking, Jobdesc URL links, and synced Side Panel.",
+  "permissions": ["storage", "sidePanel", "favicon"],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open deArk Workspace Side Panel",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

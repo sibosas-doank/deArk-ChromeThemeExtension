@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "deArk Theme",
+  "version": "1.0.0",
+  "description": "Frosted cobalt-slate window frame and dark obsidian toolbar theme for Google Chrome.",
+  "theme": {
+    "images": {
+      "theme_frame": "images/theme_frame.png",
+      "theme_frame_inactive": "images/theme_frame_inactive.png"
+    },
+    "colors": {
+      "frame": [22, 54, 96],
+      "frame_inactive": [34, 48, 68],
+      "toolbar": [19, 20, 23],
+      "tab_text": [244, 245, 247],
+      "tab_background_text": [176, 194, 218],
+      "bookmark_text": [212, 218, 228],
+      "omnibox_background": [28, 31, 38],
+      "omnibox_text": [244, 245, 247],
+      "ntp_background": [19, 20, 23],
+      "ntp_text": [244, 245, 247],
+      "button_background": [42, 68, 102]
+    },
+    "tints": {
+      "buttons": [0.60, 0.30, 0.78]
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom",
+      "ntp_background_repeat": "no-repeat"
+    }
+  }
+}

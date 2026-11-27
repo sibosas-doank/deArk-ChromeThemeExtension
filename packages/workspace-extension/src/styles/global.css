@@ -1,0 +1,144 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
+      sans-serif;
+    color: var(--text-primary);
+    background-color: var(--canvas-bg);
+    overflow: hidden;
+  }
+
+  button,
+  a,
+  input {
+    transition-timing-function: var(--ease-spatial);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Atmospheric Sky-to-Slate Outer Shell Backdrop (deArk Aesthetic) */
+.deark-shell {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(56, 148, 255, 0.42) 0%, transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(96, 165, 250, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 18% 88%, rgba(148, 163, 184, 0.32) 0%, transparent 50%),
+    linear-gradient(160deg, #163a6b 0%, #2b4a70 46%, #4a5b72 100%);
+}
+
+/* Frosted Glass Sidebar Surface */
+.frosted-sidebar {
+  background: var(--glass-bg-gradient);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  border-right: 1px solid var(--glass-border);
+}
+
+/* Main Obsidian Dot-Grid Canvas */
+.obsidian-canvas {
+  background-color: var(--canvas-bg);
+  background-image: radial-gradient(var(--canvas-dot-color) 1px, transparent 1px);
+  background-size: var(--canvas-dot-spacing) var(--canvas-dot-spacing);
+  border-radius: var(--canvas-radius);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 24px 60px -15px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Floating Status Island */
+.status-island {
+  background: var(--surface-island);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Bottom Floating Command Dock */
+.command-dock {
+  background: linear-gradient(
+    180deg,
+    rgba(148, 160, 178, 0.24) 0%,
+    rgba(52, 60, 72, 0.58) 100%
+  );
+  backdrop-filter: blur(26px) saturate(155%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 20px 50px -12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Task Card Surface */
+.task-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  transition:
+    background-color var(--duration-fast) var(--ease-spatial),
+    border-color var(--duration-fast) var(--ease-spatial),
+    transform var(--duration-fast) var(--ease-spatial),
+    box-shadow var(--duration-smooth) var(--ease-spatial);
+}
+
+.task-card:hover {
+  background-color: var(--surface-card-hover);
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* Glass Pill Buttons */
+.glass-pill {
+  transition:
+    background-color var(--duration-fast) var(--ease-spatial),
+    color var(--duration-fast) var(--ease-spatial),
+    border-color var(--duration-fast) var(--ease-spatial);
+}
+
+.glass-pill:hover {
+  background-color: var(--glass-pill-hover);
+}
+
+.glass-pill-active {
+  background-color: var(--glass-pill-active);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Custom sleek scrollbar */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
