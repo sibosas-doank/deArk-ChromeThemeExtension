@@ -15,8 +15,28 @@ import {
   saveWorkspaceData,
   subscribeWorkspaceChanges,
 } from '../lib/storage';
-import { filterTasks, getTaskMetrics } from '../lib/metrics';
+import {
+  filterTasks,
+  getNextTaskStatus,
+  getTaskMetrics,
+  reorderTasks,
+} from '../lib/metrics';
 import { normalizeAndValidateUrl, validateOptionalUrl } from '../lib/urlUtils';
+import { validateOptionalDeadline } from '../lib/deadlineUtils';
+
+export interface AddTaskOptions {
+  jobdescUrl?: string;
+  notes?: string;
+  deadline?: string;
+}
+
+export interface UpdateTaskInput {
+  title: string;
+  jobdescUrl?: string;
+  notes?: string;
+  deadline?: string;
+  status: TaskStatus;
+}
 
 export interface DeletedTaskSnapshot {
   task: TaskItem;
@@ -99,7 +119,10 @@ export function useWorkspaceStore() {
   }, []);
 
   const addTask = useCallback(
-    (rawTitle: string, rawJobdescUrl = ''): ActionResult<TaskItem> => {
+    (
+      rawTitle: string,
+      rawJobdescOrOptions: string | AddTaskOptions = ''
+    ): ActionResult<TaskItem> => {
       const title = rawTitle.trim();
       if (!title) {
         return { ok: false, error: 'Judul tugas tidak boleh kosong.' };
@@ -108,9 +131,24 @@ export function useWorkspaceStore() {
         return { ok: false, error: 'Judul tugas maksimal 160 karakter.' };
       }
 
-      const urlCheck = validateOptionalUrl(rawJobdescUrl);
+      const options: AddTaskOptions =
+        typeof rawJobdescOrOptions === 'string'
+          ? { jobdescUrl: rawJobdescOrOptions }
+          : rawJobdescOrOptions;
+
+      const urlCheck = validateOptionalUrl(options.jobdescUrl ?? '');
       if (!urlCheck.ok) {
         return { ok: false, error: urlCheck.error };
+      }
+
+      const deadlineCheck = validateOptionalDeadline(options.deadline);
+      if (!deadlineCheck.ok) {
+        return { ok: false, error: deadlineCheck.error };
+      }
+
+      const trimmedNotes = (options.notes ?? '').trim();
+      if (trimmedNotes.length > 1000) {
+        return { ok: false, error: 'Catatan maksimal 1000 karakter.' };
       }
 
       const now = Date.now();
@@ -118,7 +156,9 @@ export function useWorkspaceStore() {
         id: crypto.randomUUID(),
         title,
         jobdescUrl: urlCheck.url,
-        status: 'on_progress',
+        notes: trimmedNotes || undefined,
+        deadline: deadlineCheck.deadline,
+        status: 'not_started',
         createdAt: now,
         updatedAt: now,
       };
@@ -137,7 +177,7 @@ export function useWorkspaceStore() {
         task.id === id
           ? {
               ...task,
-              status: (task.status === 'done' ? 'on_progress' : 'done') as TaskStatus,
+              status: getNextTaskStatus(task.status),
               updatedAt: now,
             }
           : task
@@ -148,10 +188,7 @@ export function useWorkspaceStore() {
   );
 
   const updateTask = useCallback(
-    (
-      id: string,
-      updates: { title: string; jobdescUrl?: string; status: TaskStatus }
-    ): ActionResult<TaskItem> => {
+    (id: string, updates: UpdateTaskInput): ActionResult<TaskItem> => {
       const title = updates.title.trim();
       if (!title) {
         return { ok: false, error: 'Judul tugas tidak boleh kosong.' };
@@ -165,6 +202,16 @@ export function useWorkspaceStore() {
         return { ok: false, error: urlCheck.error };
       }
 
+      const deadlineCheck = validateOptionalDeadline(updates.deadline);
+      if (!deadlineCheck.ok) {
+        return { ok: false, error: deadlineCheck.error };
+      }
+
+      const trimmedNotes = (updates.notes ?? '').trim();
+      if (trimmedNotes.length > 1000) {
+        return { ok: false, error: 'Catatan maksimal 1000 karakter.' };
+      }
+
       const now = Date.now();
       let updatedItem: TaskItem | undefined;
       const nextTasks = tasks.map((task) => {
@@ -173,6 +220,8 @@ export function useWorkspaceStore() {
           ...task,
           title,
           jobdescUrl: urlCheck.url,
+          notes: trimmedNotes || undefined,
+          deadline: deadlineCheck.deadline,
           status: updates.status,
           updatedAt: now,
         };
@@ -185,6 +234,15 @@ export function useWorkspaceStore() {
 
       persistTasks(nextTasks);
       return { ok: true, data: updatedItem };
+    },
+    [tasks, persistTasks]
+  );
+
+  const reorderTask = useCallback(
+    (sourceId: string, targetId: string) => {
+      const nextTasks = reorderTasks(tasks, sourceId, targetId);
+      if (nextTasks === tasks) return;
+      persistTasks(nextTasks);
     },
     [tasks, persistTasks]
   );
@@ -436,6 +494,7 @@ export function useWorkspaceStore() {
     addTask,
     toggleTaskStatus,
     updateTask,
+    reorderTask,
     deleteTask,
     undoDeleteTask,
     dismissUndo,

@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  CircleDashed,
   Clock,
   ExternalLink,
   Folder,
@@ -103,9 +104,17 @@ export const FrostedSidebar: React.FC<FrostedSidebarProps> = ({
       icon: <Layers className="h-4 w-4 shrink-0" strokeWidth={1.75} />,
     },
     {
-      key: 'on_progress',
-      label: 'On Progress',
-      count: metrics.onProgress,
+      key: 'not_started',
+      label: 'Not Started',
+      count: metrics.notStarted,
+      icon: (
+        <CircleDashed className="h-4 w-4 shrink-0 text-[#CBD5E1]" strokeWidth={1.75} />
+      ),
+    },
+    {
+      key: 'in_progress',
+      label: 'In Progress',
+      count: metrics.inProgress,
       icon: <Clock className="h-4 w-4 shrink-0 text-[#60A5FA]" strokeWidth={1.75} />,
     },
     {

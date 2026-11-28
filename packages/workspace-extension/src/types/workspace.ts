@@ -1,4 +1,4 @@
-export type TaskStatus = 'on_progress' | 'done';
+export type TaskStatus = 'not_started' | 'in_progress' | 'done';
 
 export type TaskFilter = 'all' | TaskStatus;
 
@@ -6,6 +6,8 @@ export interface TaskItem {
   id: string;
   title: string;
   jobdescUrl?: string;
+  notes?: string;
+  deadline?: string;
   status: TaskStatus;
   createdAt: number;
   updatedAt: number;

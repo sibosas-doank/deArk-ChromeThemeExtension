@@ -2,31 +2,31 @@ import React from 'react';
 import type { TaskFilter } from '../types/workspace';
 
 interface FloatingCounterProps {
-  onProgressCount: number;
+  inProgressCount: number;
   activeFilter: TaskFilter;
-  onFocusOnProgress: () => void;
+  onFocusInProgress: () => void;
 }
 
 export const FloatingCounter: React.FC<FloatingCounterProps> = ({
-  onProgressCount,
+  inProgressCount,
   activeFilter,
-  onFocusOnProgress,
+  onFocusInProgress,
 }) => {
-  const isFocused = activeFilter === 'on_progress';
+  const isFocused = activeFilter === 'in_progress';
 
   return (
     <button
       type="button"
-      onClick={onFocusOnProgress}
+      onClick={onFocusInProgress}
       aria-label={
         isFocused
-          ? `Showing ${onProgressCount} tasks on progress. Click to show all tasks.`
-          : `${onProgressCount} active tasks. Click to focus On Progress tasks.`
+          ? `Showing ${inProgressCount} tasks in progress. Click to show all tasks.`
+          : `${inProgressCount} tasks in progress. Click to focus In Progress tasks.`
       }
       title={
         isFocused
-          ? 'Showing On Progress (click to show All)'
-          : 'Focus On Progress tasks'
+          ? 'Showing In Progress (click to show All)'
+          : 'Focus In Progress tasks'
       }
       className={`status-island fixed right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl px-2.5 py-3 transition-all duration-200 ease-spatial hover:scale-[1.03] lg:flex ${
         isFocused
@@ -36,14 +36,14 @@ export const FloatingCounter: React.FC<FloatingCounterProps> = ({
     >
       <span
         className={`h-2 w-2 rounded-full ${
-          onProgressCount > 0 ? 'bg-[#60A5FA]' : 'bg-[#4ADE80]'
+          inProgressCount > 0 ? 'bg-[#60A5FA]' : 'bg-[#4ADE80]'
         }`}
       />
       <span className="tabular-nums text-base font-semibold leading-none text-[#F4F5F7]">
-        {onProgressCount}
+        {inProgressCount}
       </span>
       <span className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF]">
-        {onProgressCount === 1 ? 'Task' : 'Tasks'}
+        {inProgressCount === 1 ? 'Task' : 'Tasks'}
       </span>
     </button>
   );

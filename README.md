@@ -40,14 +40,16 @@
 - **Obsidian Dot-Grid Canvas**: Ruang kerja gelap dengan bingkai kaca buram (*frosted glass*) dan pola titik yang nyaman untuk fokus harian.
 - **Top Dynamic Status Island & Live Progress Ring**: Menampilkan ringkasan tugas aktif, jumlah selesai, serta persentase progres (*tabular-nums*) secara *real-time*.
 - **Editable Workspace Title**: Klik judul workspace di kiri atas untuk mengganti namanya langsung (*inline edit*).
-- **Right Floating Counter Pill**: Widget melayang di sisi kanan untuk melihat jumlah tugas `On Progress` dan langsung memfilter daftar hanya dengan 1 klik.
+- **Right Floating Counter Pill**: Widget melayang di sisi kanan untuk melihat jumlah tugas `In Progress` dan langsung memfilter daftar hanya dengan 1 klik.
 
-### 3. To-Do List & Jobdesc URL Manager
-- **Bottom Floating Command Dock**: Tambahkan tugas baru secara instan dengan `Enter` + tombol rantai (`🔗`) untuk langsung melampirkan **Jobdesc URL** (Notion, Jira, GitHub, Linear, Figma, Google Docs, dll.).
-- **Status 1-Klik (`On Progress` ↔ `Done`)**: Ubah status lewat *checkbox* atau *status pill* pada setiap kartu tugas.
+### 3. To-Do List, Catatan, Deadline & Jobdesc URL Manager
+- **Bottom Floating Command Dock**: Tambahkan tugas baru secara instan dengan `Enter`, lengkap dengan tombol cepat untuk menambahkan **Deadline** (termasuk preset `Today`, `Tomorrow`, `+3d`), **Catatan**, dan **Jobdesc URL** (Notion, Jira, GitHub, Linear, Figma, Google Docs, dll.).
+- **Status 1-Klik (`Not Started` → `In Progress` → `Done`)**: Ubah status lewat tombol status melingkar atau *status pill* pada setiap kartu tugas, atau pilih langsung di modal Edit.
+- **Catatan & Indikator Deadline**: Tampilkan catatan singkat langsung di kartu tugas (dengan *expand/collapse* untuk catatan panjang) serta badge deadline otomatis (`Overdue`, `Due Today`, `Tomorrow`, atau tanggal).
+- **Drag & Drop Urutan Tugas**: Geser kartu tugas (atau gunakan tombol handle `⋮⋮` dengan panah `↑`/`↓`) untuk mengatur urutan prioritas sesuai keinginan; urutan otomatis tersimpan dan tersinkronisasi antara New Tab dan Side Panel.
 - **Jobdesc Link Chip + Favicon Otomatis**: Menampilkan ikon situs dan domain ringkas (`notion.so`, `github.com`, `linear.app`) yang langsung membuka tautan di tab baru secara aman.
-- **Edit Modal & Undo Delete Toast**: Edit judul, link *jobdesc*, atau status via modal (`Esc` untuk menutup), serta notifikasi **Undo** selama 4 detik jika tidak sengaja menghapus tugas.
-- **Filter & Pencarian Real-Time**: Filter berdasarkan `All`, `On Progress`, atau `Done`, dan cari tugas berdasarkan judul maupun domain URL.
+- **Edit Modal & Undo Delete Toast**: Edit judul, catatan, deadline, link *jobdesc*, atau status via modal (`Esc` untuk menutup), serta notifikasi **Undo** selama 4 detik jika tidak sengaja menghapus tugas.
+- **Filter & Pencarian Real-Time**: Filter berdasarkan `All`, `Not Started`, `In Progress`, atau `Done`, dan cari tugas berdasarkan judul, catatan, deadline, maupun domain URL.
 
 ### 4. Bookmark Groups & Quick Dock
 - **Grup Bookmark Kustom**: Buat, ubah nama (*double-click* atau tombol edit), lipat/buka (*collapse/expand*), dan hapus grup bookmark (misalnya *Kerjaan*, *Belajar*, *Tools*).

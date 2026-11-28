@@ -67,7 +67,9 @@ describe('storage adapter with mocked chrome.storage.local', () => {
       id: 't-100',
       title: 'Verify MV3 Sync',
       jobdescUrl: 'https://github.com',
-      status: 'on_progress',
+      notes: 'Cek sinkronisasi New Tab dan Side Panel',
+      deadline: '2026-12-10',
+      status: 'in_progress',
       createdAt: 1000,
       updatedAt: 1000,
     };
@@ -111,7 +113,7 @@ describe('storage adapter with mocked chrome.storage.local', () => {
           id: 'bad-task',
           title: 'Suspicious task',
           jobdescUrl: 'javascript:alert(1)',
-          status: 'on_progress',
+          status: 'in_progress',
           createdAt: 1000,
           updatedAt: 1000,
         },
@@ -129,5 +131,73 @@ describe('storage adapter with mocked chrome.storage.local', () => {
     expect(loaded.tasks[0].jobdescUrl).toBeUndefined();
     expect(loaded.quickLinks).toHaveLength(1);
     expect(loaded.quickLinks[0].id).toBe('good-link');
+  });
+
+  it('migrates legacy on_progress task status and activeFilter to in_progress', async () => {
+    const { mockChrome } = createMockChrome({
+      tasks: [
+        {
+          id: 'legacy-1',
+          title: 'Legacy active task',
+          status: 'on_progress',
+          createdAt: 1000,
+          updatedAt: 1000,
+        },
+        {
+          id: 'legacy-2',
+          title: 'Unknown status task',
+          status: 'unexpected',
+          createdAt: 2000,
+          updatedAt: 2000,
+        },
+      ],
+      bookmarkGroups: DEFAULT_BOOKMARK_GROUPS,
+      quickLinks: DEFAULT_QUICK_LINKS,
+      preferences: {
+        ...DEFAULT_PREFERENCES,
+        activeFilter: 'on_progress',
+      },
+    });
+    vi.stubGlobal('chrome', mockChrome);
+
+    const loaded = await loadWorkspaceData();
+    expect(loaded.tasks[0].status).toBe('in_progress');
+    expect(loaded.tasks[1].status).toBe('not_started');
+    expect(loaded.preferences.activeFilter).toBe('in_progress');
+  });
+
+  it('sanitizes invalid deadline and blank notes when loading from storage', async () => {
+    const { mockChrome } = createMockChrome({
+      tasks: [
+        {
+          id: 't-notes',
+          title: 'Task with bad metadata',
+          notes: '   ',
+          deadline: '2026-02-31',
+          status: 'not_started',
+          createdAt: 1000,
+          updatedAt: 1000,
+        },
+        {
+          id: 't-valid',
+          title: 'Task with valid metadata',
+          notes: '  Siapkan deck presentasi  ',
+          deadline: '2026-12-01',
+          status: 'in_progress',
+          createdAt: 2000,
+          updatedAt: 2000,
+        },
+      ],
+      bookmarkGroups: DEFAULT_BOOKMARK_GROUPS,
+      quickLinks: DEFAULT_QUICK_LINKS,
+      preferences: DEFAULT_PREFERENCES,
+    });
+    vi.stubGlobal('chrome', mockChrome);
+
+    const loaded = await loadWorkspaceData();
+    expect(loaded.tasks[0].notes).toBeUndefined();
+    expect(loaded.tasks[0].deadline).toBeUndefined();
+    expect(loaded.tasks[1].notes).toBe('Siapkan deck presentasi');
+    expect(loaded.tasks[1].deadline).toBe('2026-12-01');
   });
 });

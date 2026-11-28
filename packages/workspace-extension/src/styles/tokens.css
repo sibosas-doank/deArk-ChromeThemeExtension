@@ -31,6 +31,10 @@
   --text-muted: #6B7280;
 
   /* Status Semantics (Core Feature) */
+  --status-not-started-bg: rgba(148, 163, 184, 0.14);
+  --status-not-started-text: #CBD5E1;
+  --status-not-started-border: rgba(148, 163, 184, 0.30);
+
   --status-progress-bg: rgba(59, 130, 246, 0.16);
   --status-progress-text: #60A5FA;
   --status-progress-border: rgba(59, 130, 246, 0.35);
@@ -42,6 +46,16 @@
   /* Danger / Delete */
   --danger-text: #F87171;
   --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(239, 68, 68, 0.34);
+
+  /* Deadline Semantics */
+  --deadline-today-bg: rgba(245, 158, 11, 0.16);
+  --deadline-today-text: #FBBF24;
+  --deadline-today-border: rgba(245, 158, 11, 0.35);
+
+  --deadline-soon-bg: rgba(56, 189, 248, 0.12);
+  --deadline-soon-text: #7DD3FC;
+  --deadline-soon-border: rgba(56, 189, 248, 0.28);
 
   /* Motion */
   --ease-spatial: cubic-bezier(0.16, 1, 0.3, 1);

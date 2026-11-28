@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { RotateCcw, Search, X } from 'lucide-react';
 import { useWorkspaceStore } from '../hooks/useWorkspaceStore';
+import { useTaskDragAndDrop } from '../hooks/useTaskDragAndDrop';
 import { FrostedSidebar } from '../components/FrostedSidebar';
 import { TopStatusIsland } from '../components/TopStatusIsland';
 import { TaskCard } from '../components/TaskCard';
@@ -22,6 +23,7 @@ export const NewTabApp: React.FC = () => {
     addTask,
     toggleTaskStatus,
     updateTask,
+    reorderTask,
     deleteTask,
     undoDeleteTask,
     dismissUndo,
@@ -38,15 +40,17 @@ export const NewTabApp: React.FC = () => {
   } = useWorkspaceStore();
 
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const { getTaskDragProps } = useTaskDragAndDrop(filteredTasks, reorderTask);
 
   const filterChips: Array<{ key: TaskFilter; label: string; count: number }> = [
     { key: 'all', label: 'All', count: metrics.total },
-    { key: 'on_progress', label: 'On Progress', count: metrics.onProgress },
+    { key: 'not_started', label: 'Not Started', count: metrics.notStarted },
+    { key: 'in_progress', label: 'In Progress', count: metrics.inProgress },
     { key: 'done', label: 'Done', count: metrics.done },
   ];
 
-  const handleFocusOnProgress = () => {
-    setActiveFilter(preferences.activeFilter === 'on_progress' ? 'all' : 'on_progress');
+  const handleFocusInProgress = () => {
+    setActiveFilter(preferences.activeFilter === 'in_progress' ? 'all' : 'in_progress');
   };
 
   return (
@@ -81,7 +85,7 @@ export const NewTabApp: React.FC = () => {
 
           {/* Search & Quick Filter Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-2">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {filterChips.map((chip) => {
                 const active = preferences.activeFilter === chip.key;
                 return (
@@ -110,8 +114,8 @@ export const NewTabApp: React.FC = () => {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search tasks or jobdesc domain"
-                placeholder="Search tasks or domain..."
+                aria-label="Search tasks, notes, or jobdesc domain"
+                placeholder="Search tasks, notes, or domain..."
                 className="w-full rounded-xl border border-white/[0.08] bg-[#1B1D22]/80 py-1.5 pl-8 pr-8 text-xs text-[#F4F5F7] placeholder-[#6B7280] transition focus:border-blue-400/50 focus:outline-none"
               />
               {searchQuery && (
@@ -138,6 +142,7 @@ export const NewTabApp: React.FC = () => {
                   <TaskCard
                     key={task.id}
                     task={task}
+                    dragProps={getTaskDragProps(task.id)}
                     onToggleStatus={toggleTaskStatus}
                     onEdit={setEditingTask}
                     onDelete={deleteTask}
@@ -158,8 +163,10 @@ export const NewTabApp: React.FC = () => {
                     ? 'Tidak ada tugas yang cocok dengan pencarian'
                     : preferences.activeFilter === 'done'
                     ? 'Belum ada tugas berstatus Done'
-                    : preferences.activeFilter === 'on_progress'
-                    ? 'Semua tugas sudah selesai!'
+                    : preferences.activeFilter === 'in_progress'
+                    ? 'Belum ada tugas berstatus In Progress'
+                    : preferences.activeFilter === 'not_started'
+                    ? 'Tidak ada tugas berstatus Not Started'
                     : 'Workspace masih kosong'}
                 </p>
                 <p className="mt-1 text-xs text-[#9CA3AF]">
@@ -173,9 +180,9 @@ export const NewTabApp: React.FC = () => {
 
           {/* Right-Side Floating Counter Pill */}
           <FloatingCounter
-            onProgressCount={metrics.onProgress}
+            inProgressCount={metrics.inProgress}
             activeFilter={preferences.activeFilter}
-            onFocusOnProgress={handleFocusOnProgress}
+            onFocusInProgress={handleFocusInProgress}
           />
 
           {/* Bottom Floating Command Dock */}

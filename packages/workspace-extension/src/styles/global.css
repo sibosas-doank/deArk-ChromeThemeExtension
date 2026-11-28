@@ -20,8 +20,13 @@
 
   button,
   a,
-  input {
+  input,
+  textarea {
     transition-timing-function: var(--ease-spatial);
+  }
+
+  input[type='date'] {
+    color-scheme: dark;
   }
 
   *:focus-visible {
@@ -101,6 +106,22 @@
   border-color: rgba(255, 255, 255, 0.14);
   transform: translateY(-1px);
   box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.55);
+}
+
+.task-card.is-dragging {
+  opacity: 0.42;
+  transform: scale(0.985);
+  border-style: dashed;
+  border-color: rgba(96, 165, 250, 0.45);
+  box-shadow: none;
+}
+
+.task-card.is-drag-over {
+  background-color: #232834;
+  border-color: rgba(96, 165, 250, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(96, 165, 250, 0.42),
+    0 12px 28px -10px rgba(59, 130, 246, 0.35);
 }
 
 /* Glass Pill Buttons */

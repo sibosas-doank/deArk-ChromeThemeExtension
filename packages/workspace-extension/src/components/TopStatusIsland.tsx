@@ -37,9 +37,7 @@ export const TopStatusIsland: React.FC<TopStatusIslandProps> = ({
   const summaryText =
     metrics.total === 0
       ? 'No tasks yet'
-      : `${metrics.onProgress} ${
-          metrics.onProgress === 1 ? 'task' : 'tasks'
-        } on progress · ${metrics.done} done`;
+      : `${metrics.notStarted} not started · ${metrics.inProgress} in progress · ${metrics.done} done`;
 
   return (
     <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3">
@@ -101,8 +99,10 @@ export const TopStatusIsland: React.FC<TopStatusIslandProps> = ({
       >
         <span
           className={`h-2 w-2 rounded-full ${
-            metrics.onProgress > 0
+            metrics.inProgress > 0
               ? 'bg-[#60A5FA] shadow-[0_0_10px_rgba(96,165,250,0.85)]'
+              : metrics.notStarted > 0
+              ? 'bg-[#CBD5E1] shadow-[0_0_8px_rgba(203,213,225,0.55)]'
               : metrics.done > 0
               ? 'bg-[#4ADE80] shadow-[0_0_10px_rgba(74,222,128,0.8)]'
               : 'bg-[#6B7280]'

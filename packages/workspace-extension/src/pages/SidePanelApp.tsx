@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { RotateCcw, Search, X } from 'lucide-react';
 import { useWorkspaceStore } from '../hooks/useWorkspaceStore';
+import { useTaskDragAndDrop } from '../hooks/useTaskDragAndDrop';
 import { TaskCard } from '../components/TaskCard';
 import { TaskModal } from '../components/TaskModal';
 import { CommandDock } from '../components/CommandDock';
@@ -17,6 +18,7 @@ export const SidePanelApp: React.FC = () => {
     addTask,
     toggleTaskStatus,
     updateTask,
+    reorderTask,
     deleteTask,
     undoDeleteTask,
     dismissUndo,
@@ -24,10 +26,12 @@ export const SidePanelApp: React.FC = () => {
   } = useWorkspaceStore();
 
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const { getTaskDragProps } = useTaskDragAndDrop(filteredTasks, reorderTask);
 
   const filterTabs: Array<{ key: TaskFilter; label: string; count: number }> = [
     { key: 'all', label: 'All', count: metrics.total },
-    { key: 'on_progress', label: 'Progress', count: metrics.onProgress },
+    { key: 'not_started', label: 'Not Started', count: metrics.notStarted },
+    { key: 'in_progress', label: 'In Progress', count: metrics.inProgress },
     { key: 'done', label: 'Done', count: metrics.done },
   ];
 
@@ -49,8 +53,8 @@ export const SidePanelApp: React.FC = () => {
                 <h1 className="truncate text-sm font-semibold tracking-tight text-white">
                   {preferences.workspaceTitle}
                 </h1>
-                <p className="tabular-nums mt-0.5 text-[11px] text-white/75">
-                  {metrics.onProgress} on progress · {metrics.done} done
+                <p className="tabular-nums mt-0.5 truncate text-[11px] text-white/75">
+                  {metrics.notStarted} not started · {metrics.inProgress} in progress · {metrics.done} done
                 </p>
               </div>
             </div>
@@ -59,7 +63,9 @@ export const SidePanelApp: React.FC = () => {
                 className={`h-1.5 w-1.5 rounded-full ${
                   metrics.progress === 100 && metrics.total > 0
                     ? 'bg-[#4ADE80]'
-                    : 'bg-[#60A5FA]'
+                    : metrics.inProgress > 0
+                    ? 'bg-[#60A5FA]'
+                    : 'bg-[#CBD5E1]'
                 }`}
               />
               <span className="tabular-nums text-xs font-semibold text-white">
@@ -72,7 +78,7 @@ export const SidePanelApp: React.FC = () => {
           <div
             role="tablist"
             aria-label="Filter tasks"
-            className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-black/25 p-1 ring-1 ring-white/10"
+            className="mt-3 flex flex-wrap items-center gap-1 rounded-xl bg-black/25 p-1 ring-1 ring-white/10"
           >
             {filterTabs.map((tab) => {
               const active = preferences.activeFilter === tab.key;
@@ -83,7 +89,7 @@ export const SidePanelApp: React.FC = () => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveFilter(tab.key)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-all duration-200 ${
+                  className={`flex-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-all duration-200 ${
                     active
                       ? 'glass-pill-active text-white'
                       : 'text-white/70 hover:text-white'
@@ -105,8 +111,8 @@ export const SidePanelApp: React.FC = () => {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search tasks or domain"
-              placeholder="Search tasks or jobdesc..."
+              aria-label="Search tasks, notes, or domain"
+              placeholder="Search tasks, notes, or jobdesc..."
               className="w-full rounded-xl border border-white/[0.08] bg-[#1B1D22] py-1.5 pl-8 pr-7 text-xs text-[#F4F5F7] placeholder-[#6B7280] focus:border-blue-400/50 focus:outline-none"
             />
             {searchQuery && (
@@ -131,6 +137,7 @@ export const SidePanelApp: React.FC = () => {
                   key={task.id}
                   task={task}
                   compact
+                  dragProps={getTaskDragProps(task.id)}
                   onToggleStatus={toggleTaskStatus}
                   onEdit={setEditingTask}
                   onDelete={deleteTask}

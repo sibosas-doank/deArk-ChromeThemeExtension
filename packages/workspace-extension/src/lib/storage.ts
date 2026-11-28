@@ -2,12 +2,16 @@ import type {
   BookmarkGroup,
   QuickLink,
   StorageSchema,
+  TaskFilter,
   TaskItem,
+  TaskStatus,
   WorkspacePreferences,
 } from '../types/workspace';
 import { isSafeHttpUrl } from './urlUtils';
+import { getRelativeDateInputValue, isValidDeadline } from './deadlineUtils';
 
 const LOCAL_STORAGE_KEY = 'deark_workspace_state_v1';
+const MAX_TASK_NOTES_LENGTH = 1000;
 
 export const DEFAULT_PREFERENCES: WorkspacePreferences = {
   workspaceTitle: 'Daily Workspace',
@@ -57,7 +61,9 @@ export function createInitialTasks(): TaskItem[] {
       id: 'seed-task-1',
       title: 'Review Frontend Architecture & Component Spec',
       jobdescUrl: 'https://www.notion.so',
-      status: 'on_progress',
+      notes: 'Cek ulang struktur folder komponen dan pastikan token warna konsisten.',
+      deadline: getRelativeDateInputValue(2),
+      status: 'not_started',
       createdAt: now - 3600_000 * 3,
       updatedAt: now - 3600_000 * 2,
     },
@@ -65,7 +71,9 @@ export function createInitialTasks(): TaskItem[] {
       id: 'seed-task-2',
       title: 'Implement OAuth Callback & Session Guard PR',
       jobdescUrl: 'https://github.com',
-      status: 'on_progress',
+      notes: 'Validasi redirect URI dan uji refresh token untuk sesi expired.',
+      deadline: getRelativeDateInputValue(0),
+      status: 'in_progress',
       createdAt: now - 3600_000 * 2,
       updatedAt: now - 3600_000,
     },
@@ -73,6 +81,7 @@ export function createInitialTasks(): TaskItem[] {
       id: 'seed-task-3',
       title: 'Finalize Sprint Design Tokens & QA Checklist',
       jobdescUrl: 'https://linear.app',
+      deadline: getRelativeDateInputValue(-1),
       status: 'done',
       createdAt: now - 3600_000 * 5,
       updatedAt: now - 1800_000,
@@ -89,15 +98,57 @@ export function getDefaultStorageData(): StorageSchema {
   };
 }
 
+function normalizeTaskStatus(rawStatus: unknown): TaskStatus {
+  if (rawStatus === 'done') return 'done';
+  if (rawStatus === 'in_progress' || rawStatus === 'on_progress') {
+    return 'in_progress';
+  }
+  return 'not_started';
+}
+
+function normalizeTaskFilter(rawFilter: unknown): TaskFilter {
+  if (rawFilter === 'all' || rawFilter === 'not_started' || rawFilter === 'done') {
+    return rawFilter;
+  }
+  if (rawFilter === 'in_progress' || rawFilter === 'on_progress') {
+    return 'in_progress';
+  }
+  return 'all';
+}
+
+function normalizePreferences(
+  rawPreferences?: Partial<WorkspacePreferences>
+): WorkspacePreferences {
+  const merged = {
+    ...DEFAULT_PREFERENCES,
+    ...(rawPreferences ?? {}),
+  };
+  return {
+    ...merged,
+    activeFilter: normalizeTaskFilter(merged.activeFilter),
+  };
+}
+
+function sanitizeNotes(rawNotes: unknown): string | undefined {
+  if (typeof rawNotes !== 'string') return undefined;
+  const trimmed = rawNotes.trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, MAX_TASK_NOTES_LENGTH);
+}
+
 /**
  * Defense-in-depth sanitizer for persisted tasks & quickLinks loaded from storage.
- * Strips unsafe URLs if storage was tampered with or corrupted externally.
+ * Strips unsafe URLs if storage was tampered with or corrupted externally,
+ * and migrates legacy status values (e.g. 'on_progress' -> 'in_progress').
  */
 function sanitizeTasks(rawTasks: unknown): TaskItem[] {
   if (!Array.isArray(rawTasks)) return [];
   return (rawTasks as TaskItem[]).map((task) => ({
     ...task,
+    status: normalizeTaskStatus(task.status),
     jobdescUrl: isSafeHttpUrl(task.jobdescUrl) ? task.jobdescUrl : undefined,
+    notes: sanitizeNotes(task.notes),
+    deadline: isValidDeadline(task.deadline) ? task.deadline.trim() : undefined,
   }));
 }
 
@@ -154,10 +205,7 @@ function readLocalFallback(): StorageSchema | null {
       tasks: sanitizeTasks(parsed.tasks),
       bookmarkGroups,
       quickLinks,
-      preferences: {
-        ...DEFAULT_PREFERENCES,
-        ...(parsed.preferences ?? {}),
-      },
+      preferences: normalizePreferences(parsed.preferences),
     };
   } catch {
     return null;
@@ -207,10 +255,9 @@ export async function loadWorkspaceData(): Promise<StorageSchema> {
       tasks: sanitizeTasks(stored.tasks),
       bookmarkGroups,
       quickLinks,
-      preferences: {
-        ...DEFAULT_PREFERENCES,
-        ...((stored.preferences as Partial<WorkspacePreferences>) ?? {}),
-      },
+      preferences: normalizePreferences(
+        stored.preferences as Partial<WorkspacePreferences> | undefined
+      ),
     };
   }
 
@@ -268,10 +315,9 @@ export function subscribeWorkspaceChanges(
         );
       }
       if (changes.preferences && changes.preferences.newValue) {
-        patch.preferences = {
-          ...DEFAULT_PREFERENCES,
-          ...(changes.preferences.newValue as Partial<WorkspacePreferences>),
-        };
+        patch.preferences = normalizePreferences(
+          changes.preferences.newValue as Partial<WorkspacePreferences>
+        );
       }
 
       if (Object.keys(patch).length > 0) {
@@ -290,7 +336,24 @@ export function subscribeWorkspaceChanges(
       if (event.key !== LOCAL_STORAGE_KEY || !event.newValue) return;
       try {
         const parsed = JSON.parse(event.newValue) as Partial<StorageSchema>;
-        onChange(parsed);
+        const patch: Partial<StorageSchema> = {};
+        if (Array.isArray(parsed.tasks)) {
+          patch.tasks = sanitizeTasks(parsed.tasks);
+        }
+        if (Array.isArray(parsed.bookmarkGroups)) {
+          patch.bookmarkGroups = parsed.bookmarkGroups;
+        }
+        if (Array.isArray(parsed.quickLinks)) {
+          patch.quickLinks = parsed.quickLinks.filter((link) =>
+            isSafeHttpUrl(link?.url)
+          );
+        }
+        if (parsed.preferences) {
+          patch.preferences = normalizePreferences(parsed.preferences);
+        }
+        if (Object.keys(patch).length > 0) {
+          onChange(patch);
+        }
       } catch {
         // Ignore malformed payloads
       }
